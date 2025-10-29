@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Observation Form</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for better radio button alignment */
+        .radio-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem; /* 8px */
+        }
+        .radio-group label {
+            margin-right: 0.5rem; /* 8px */
+            cursor: pointer;
+        }
+        .radio-group input[type="radio"] {
+            cursor: pointer;
+        }
+
+        /* Print-specific styles */
+        @media print {
+            body {
+                font-family: 'Times New Roman', Times, serif;
+                background-color: #fff;
+            }
+            /* Hide everything except the printable output */
+            .printable-only {
+                display: block !important;
+            }
+            .print-hide {
+                display: none !important;
+            }
+            /* Ensure the printable area takes up the full page */
+            #printable-output {
+                display: block !important;
+                max-width: 100%;
+                margin: 0;
+                padding: 0;
+                border: none;
+                box-shadow: none;
+                background-color: #fff;
+            }
+            .printable-section {
+                page-break-inside: avoid;
+            }
+            h1, h2, h3 {
+                color: #000 !important;
+            }
+        }
+    </style>
+    <script>
+        // Set Tailwind config to use Inter font
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                },
+            },
+        };
+    </script>
+</head>
+<body class="bg-gray-100 font-sans p-4 md:p-8">
+
+    <!-- This is the main form container, hidden on print -->
+    <div class="max-w-3xl mx-auto bg-white p-6 md:p-8 rounded-lg shadow-lg print-hide">
+        
+        <h1 class="text-2xl md:text-3xl font-bold text-gray-800 mb-6 border-b pb-4">Teacher Observation Form</h1>
+
+        <!-- Success Message Container -->
+        <div id="success-message" class="hidden bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-lg relative mb-6" role="alert">
+            <strong class="font-bold">Success!</strong>
+            <span class="block sm:inline"> Observation has been recorded.</span>
+        </div>
+
+        <!-- Post-submit actions, hidden by default -->
+        <div id="post-submit-actions" class="hidden mb-6 p-4 bg-gray-50 rounded-lg border border-gray-200">
+            <h2 class="text-lg font-semibold text-gray-800 mb-3">Observation Saved</h2>
+            <p class="text-sm text-gray-600 mb-4">You can now download or print the submitted observation.</p>
+            <div class="flex flex-col sm:flex-row gap-4">
+                <button type="button" id="download-csv" class="w-full sm:w-auto px-4 py-2 bg-green-600 text-white font-medium rounded-md shadow-sm hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
+                    Download CSV
+                </button>
+                <button type="button" id="print-observation" class="w-full sm:w-auto px-4 py-2 bg-blue-600 text-white font-medium rounded-md shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                    Print Observation
+                </button>
+            </div>
+        </div>
+
+        <!-- Observation Form -->
+        <form id="observation-form" class="space-y-6">
+
+            <!-- Section 1: Observation Details -->
+            <fieldset>
+                <legend class="text-xl font-semibold text-gray-700 mb-4">Observation Details</legend>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="teacher-name" class="block text-sm font-medium text-gray-700 mb-1">Teacher Observed</label>
+                        <input type="text" id="teacher-name" name="teacherName" class="w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500" required>
+                    </div>
+                    <div>
+                        <label for="observation-date" class="block text-sm font-medium text-gray-700 mb-1">Date of Observation</label>
+                        <input type="date" id="observation-date" name="observationDate" class="w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500" required>
+                    </div>
+                </div>
+            </fieldset>
+
+            <!-- Section 2: Observation Checklist -->
+            <fieldset>
+                <legend class="text-xl font-semibold text-gray-700 mb-4 pt-4 border-t">Observation Checklist</legend>
+                <div class="space-y-4">
+                    <!-- This function creates a radio button question -->
+                    <script>
+                        function createRadioQuestion(id, name, label) {
+                            document.write(`
+                                <div class="flex flex-col sm:flex-row justify-between sm:items-center p-3 bg-gray-50 rounded-lg border border-gray-200">
+                                    <span class="text-sm font-medium text-gray-900 mb-2 sm:mb-0">${label}</span>
+                                    <div class="flex space-x-4 shrink-0">
+                                        <div class="radio-group">
+                                            <input type="radio" id="${id}-yes" name="${name}" value="Yes" class="focus:ring-blue-500 h-4 w-4 text-blue-600 border-gray-300" required>
+                                            <label for="${id}-yes" class="text-sm font-medium text-gray-700">Yes</label>
+                                        </div>
+                                        <div class="radio-group">
+                                            <input type="radio" id="${id}-no" name="${name}" value="No" class="focus:ring-blue-500 h-4 w-4 text-blue-600 border-gray-300">
+                                            <label for="${id}-no" class="text-sm font-medium text-gray-700">No</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            `);
+                        }
+                    </script>
+                    
+                    <script>
+                        // Dynamically generate all the questions
+                        createRadioQuestion('q1', 'engagesStudents', 'Engages students in learning?');
+                        createRadioQuestion('q2', 'communicatesEffectively', 'Communicates effectively with students?');
+                        createRadioQuestion('q3', 'usesVarietyTechniques', 'Uses a variety of techniques to create interaction?');
+                        createRadioQuestion('q4', 'providesFeedback', 'Provides feedback and direction?');
+                        createRadioQuestion('q5', 'isFlexible', 'Is flexible and accommodating?');
+                        createRadioQuestion('q6', 'differentiatedInstruction', 'Provides differentiated instruction?');
+                        createRadioQuestion('q7', 'developsCulture', 'Develops a culture for learning?');
+                        createRadioQuestion('q8', 'mutualRespect', 'Creates an environment of mutual respect and establishes rapport?');
+                        createRadioQuestion('q9', 'managementTechniques', 'Utilizes appropriate management techniques?');
+                        createRadioQuestion('q10', 'behavioralModels', 'Understands and uses a variety of behavioral models?');
+                        createRadioQuestion('q11', 'usesLearningSpace', 'Effectively uses learning space?');
+                        createRadioQuestion('q12', 'salesianSpirituality', 'Evidence of Salesian spirituality?');
+                        createRadioQuestion('q13', 'knowledgeOfContent', 'Demonstrates knowledge of content, pedagogy, and students?');
+                        createRadioQuestion('q14', 'setsInstructionalGoals', 'Sets instructional goals/outcomes?');
+                        createRadioQuestion('q15', 'varietyOfResources', 'Uses a variety of resources?');
+                        createRadioQuestion('q16', 'accommodatesDiverseLearners', 'Accommodates needs of diverse learners?');
+                        createRadioQuestion('q17', 'assessesStudentLearning', 'Assesses student learning?');
+                    </script>
+                </div>
+            </fieldset>
+
+            <!-- Section 3: Observer Feedback -->
+            <fieldset>
+                <legend class="text-xl font-semibold text-gray-700 mb-4 pt-4 border-t">Observer Feedback</legend>
+                <div class="space-y-4">
+                    <div>
+                        <label for="observed" class="block text-sm font-medium text-gray-700 mb-1">What I observed:</label>
+                        <textarea id="observed" name="observed" rows="4" class="w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"></textarea>
+                    </div>
+                    <div>
+                        <label for="suggestion" class="block text-sm font-medium text-gray-700 mb-1">Suggestion / Idea / Opportunity:</label>
+                        <textarea id="suggestion" name="suggestion" rows="4" class="w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"></textarea>
+                    </div>
+                </div>
+            </fieldset>
+
+            <!-- Section 4: Follow-up -->
+            <fieldset>
+                <legend class="text-xl font-semibold text-gray-700 mb-4 pt-4 border-t">Follow-up</legend>
+                <div class="flex flex-col sm:flex-row justify-between sm:items-center p-3 bg-gray-50 rounded-lg border border-gray-200">
+                    <span class="text-sm font-medium text-gray-900 mb-2 sm:mb-0">Follow-up with administrator?</span>
+                    <div class="flex space-x-4 shrink-0">
+                        <div class="radio-group">
+                            <input type="radio" id="follow-up-yes" name="followUp" value="Yes" class="focus:ring-blue-500 h-4 w-4 text-blue-600 border-gray-300" required>
+                            <label for="follow-up-yes" class="text-sm font-medium text-gray-700">Yes</label>
+                        </div>
+                        <div class="radio-group">
+                            <input type="radio" id="follow-up-no" name="followUp" value="No" class="focus:ring-blue-500 h-4 w-4 text-blue-600 border-gray-300">
+                            <label for="follow-up-no" class="text-sm font-medium text-gray-700">No</label>
+                        </div>
+                    </div>
+                </div>
+            </fieldset>
+
+            <!-- Form Actions -->
+            <div class="flex justify-end gap-4 pt-6 border-t">
+                <button type="button" id="clear-form" class="px-4 py-2 bg-gray-600 text-white font-medium rounded-md shadow-sm hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500">
+                    Clear Form
+                </button>
+                <button type="submit" class="px-4 py-2 bg-blue-600 text-white font-medium rounded-md shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                    Submit Observation
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- This is the hidden, printable output area -->
+    <div id="printable-output" class="hidden max-w-3xl mx-auto bg-white p-8 printable-only">
+        <!-- Content will be dynamically inserted here by JavaScript -->
+    </div>
+
+
+    <script>
+        // Map of question IDs to full text for printing
+        const questionMap = {
+            'engagesStudents': 'Engages students in learning?',
+            'communicatesEffectively': 'Communicates effectively with students?',
+            'usesVarietyTechniques': 'Uses a variety of techniques to create interaction?',
+            'providesFeedback': 'Provides feedback and direction?',
+            'isFlexible': 'Is flexible and accommodating?',
+            'differentiatedInstruction': 'Provides differentiated instruction?',
+            'developsCulture': 'Develops a culture for learning?',
+            'mutualRespect': 'Creates an environment of mutual respect and establishes rapport?',
+            'managementTechniques': 'Utilizes appropriate management techniques?',
+            'behavioralModels': 'Understands and uses a variety of behavioral models?',
+            'usesLearningSpace': 'Effectively uses learning space?',
+            'salesianSpirituality': 'Evidence of Salesian spirituality?',
+            'knowledgeOfContent': 'Demonstrates knowledge of content, pedagogy, and students?',
+            'setsInstructionalGoals': 'Sets instructional goals/outcomes?',
+            'varietyOfResources': 'Uses a variety of resources?',
+            'accommodatesDiverseLearners': 'Accommodates needs of diverse learners?',
+            'assessesStudentLearning': 'Assesses student learning?',
+            'followUp': 'Follow-up with administrator?'
+        };
+
+        // Store the last submitted data
+        let lastObservationData = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('observation-form');
+            const clearButton = document.getElementById('clear-form');
+            const successMessage = document.getElementById('success-message');
+            const postSubmitActions = document.getElementById('post-submit-actions');
+            const downloadCsvButton = document.getElementById('download-csv');
+            const printObservationButton = document.getElementById('print-observation');
+            const printableOutput = document.getElementById('printable-output');
+
+            form.addEventListener('submit', function(event) {
+                event.preventDefault(); // Prevent default form submission
+                
+                // Create a FormData object from the form
+                const formData = new FormData(form);
+                const observationData = {};
+                
+                // Convert FormData to a simple object
+                formData.forEach((value, key) => {
+                    observationData[key] = value;
+                });
+
+                // Store for CSV/Print functions
+                lastObservationData = observationData;
+                
+                // Log the data to the console
+                console.log('Observation Data:', JSON.stringify(observationData, null, 2));
+                
+                // Populate the printable area
+                populatePrintableOutput(observationData);
+
+                // Show success message and post-submit actions
+                successMessage.classList.remove('hidden');
+                postSubmitActions.classList.remove('hidden');
+                
+                // Scroll to the top to see the message
+                window.scrollTo(0, 0);
+
+                // Hide the success message after 5 seconds
+                setTimeout(() => {
+                    successMessage.classList.add('hidden');
+                }, 5000);
+            });
+
+            clearButton.addEventListener('click', function() {
+                form.reset(); // Resets all form fields
+                successMessage.classList.add('hidden'); // Hide success message
+                postSubmitActions.classList.add('hidden'); // Hide post-submit actions
+                printableOutput.innerHTML = ''; // Clear printable view
+                lastObservationData = null; // Clear stored data
+                window.scrollTo(0, 0); // Scroll to top
+            });
+
+            printObservationButton.addEventListener('click', function() {
+                if (lastObservationData) {
+                    window.print(); // Triggers the browser's print dialog
+                } else {
+                    alert('Please submit an observation first.');
+                }
+            });
+
+            downloadCsvButton.addEventListener('click', function() {
+                if (!lastObservationData) {
+                    alert('Please submit an observation first.');
+                    return;
+                }
+
+                // Use the questionMap for headers for better readability
+                const headers = [
+                    "Teacher Observed", 
+                    "Date of Observation",
+                    ...Object.values(questionMap).slice(0, 17), // Checklist questions
+                    "What I observed",
+                    "Suggestion / Idea / Opportunity",
+                    questionMap['followUp'] // Follow-up question
+                ];
+                
+                // Map data to the header order
+                const dataValues = [
+                    lastObservationData.teacherName,
+                    lastObservationData.observationDate,
+                    lastObservationData.engagesStudents,
+                    lastObservationData.communicatesEffectively,
+                    lastObservationData.usesVarietyTechniques,
+                    lastObservationData.providesFeedback,
+                    lastObservationData.isFlexible,
+                    lastObservationData.differentiatedInstruction,
+                    lastObservationData.developsCulture,
+                    lastObservationData.mutualRespect,
+                    lastObservationData.managementTechniques,
+                    lastObservationData.behavioralModels,
+                    lastObservationData.usesLearningSpace,
+                    lastObservationData.salesianSpirituality,
+                    lastObservationData.knowledgeOfContent,
+                    lastObservationData.setsInstructionalGoals,
+                    lastObservationData.varietyOfResources,
+                    lastObservationData.accommodatesDiverseLearners,
+                    lastObservationData.assessesStudentLearning,
+                    lastObservationData.observed,
+                    lastObservationData.suggestion,
+                    lastObservationData.followUp
+                ];
+
+                // Function to escape values for CSV
+                const escapeCsv = (val) => {
+                    if (val === undefined || val === null) return '';
+                    let str = String(val);
+                    if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+                        str = `"${str.replace(/"/g, '""')}"`;
+                    }
+                    return str;
+                };
+
+                const csvHeader = headers.map(escapeCsv).join(',');
+                const csvRow = dataValues.map(escapeCsv).join(',');
+                const csvContent = `data:text/csv;charset=utf-8,${csvHeader}\n${csvRow}`;
+
+                const encodedUri = encodeURI(csvContent);
+                const link = document.createElement("a");
+                link.setAttribute("href", encodedUri);
+                
+                // Create a clean filename
+                const teacher = lastObservationData.teacherName.replace(/ /g, '_') || 'teacher';
+                const date = lastObservationData.observationDate || 'date';
+                link.setAttribute("download", `observation_${teacher}_${date}.csv`);
+                
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            });
+
+            function populatePrintableOutput(data) {
+                let checklistHtml = '';
+                for (const key in questionMap) {
+                    if (data.hasOwnProperty(key) && key !== 'followUp' && key !== 'observed' && key !== 'suggestion') {
+                        checklistHtml += `
+                            <tr class="border-b">
+                                <td class="py-2 pr-4">${questionMap[key]}</td>
+                                <td class="py-2 font-semibold">${data[key]}</td>
+                            </tr>
+                        `;
+                    }
+                }
+
+                printableOutput.innerHTML = `
+                    <style>
+                        /* Minimal styling for the print view */
+                        #printable-output { font-family: 'Times New Roman', Times, serif; color: #000; }
+                        h1 { font-size: 24pt; font-weight: bold; margin-bottom: 1rem; border-bottom: 2px solid #000; padding-bottom: 0.5rem; }
+                        h2 { font-size: 16pt; font-weight: bold; margin-top: 1.5rem; margin-bottom: 0.5rem; }
+                        p, td { font-size: 12pt; }
+                        .printable-section { margin-bottom: 1.5rem; page-break-inside: avoid; }
+                        table { width: 100%; border-collapse: collapse; }
+                    </style>
+                    <h1>Teacher Observation Report</h1>
+                    
+                    <div class="printable-section">
+                        <h2>Observation Details</h2>
+                        <p><strong>Teacher Observed:</strong> ${data.teacherName}</p>
+                        <p><strong>Date of Observation:</strong> ${data.observationDate}</p>
+                    </div>
+
+                    <div class="printable-section">
+                        <h2>Observation Checklist</h2>
+                        <table>
+                            <tbody>
+                                ${checklistHtml}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="printable-section">
+                        <h2>Observer Feedback</h2>
+                        <h3>What I observed:</h3>
+                        <p>${data.observed.replace(/\n/g, '<br>') || 'N/A'}</p>
+                        <h3 style="margin-top: 1rem;">Suggestion / Idea / Opportunity:</h3>
+                        <p>${data.suggestion.replace(/\n/g, '<br>') || 'N/A'}</p>
+                    </div>
+
+                    <div class="printable-section">
+                        <h2>Follow-up</h2>
+                        <p><strong>Follow-up with administrator?</strong> ${data.followUp}</p>
+                    </div>
+                `;
+            }
+            
+            // Set default date to today
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('observation-date').value = today;
+        });
+    </script>
+
+</body>
+</html>
+
